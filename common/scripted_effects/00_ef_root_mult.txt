@@ -4,11 +4,17 @@
 # et la range dans scope:ef_root_mult, a utiliser juste apres :
 #     ef_save_root_mult = { VALUE = ma_valeur }
 #     add_modifier = { name = mon_modifier multiplier = scope:ef_root_mult }
-# Sans root (historique : BUILDINGS / GLOBAL), la valeur est calculee dans le scope courant.
+# Sans root (historique : BUILDINGS / GLOBAL) : pays enregistre en scope:ef_mult_country, sinon scope courant.
 ef_save_root_mult = {
 	if = {
 		limit = { exists = root }
 		root = {
+			save_temporary_scope_value_as = { name = ef_root_mult value = $VALUE$ }
+		}
+	}
+	else_if = { # historique : pays parcouru par every_country
+		limit = { exists = scope:ef_mult_country }
+		scope:ef_mult_country = {
 			save_temporary_scope_value_as = { name = ef_root_mult value = $VALUE$ }
 		}
 	}
