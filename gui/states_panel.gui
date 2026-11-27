@@ -435,6 +435,7 @@ types state_panel_types
 				}
 				blockoverride "third_button_click" {
 					onclick = "[InformationPanel.SelectTab('population')]"
+					onclick = "[GetVariableSystem.Set('population_subtab', 'statistics')]"
 				}
 				blockoverride "third_button_visibility" {
 					visible = "[InformationPanel.IsTabSelected('population')]"
@@ -1033,9 +1034,10 @@ types state_panel_types
 				effectname = "NoHighlight"
 				distribute_visual_state = no
 				inherit_visual_state = no
-				using = fade_top_illus
+				using = illus_top_shadow_bottom_fade
 
 				vfx = {
+					size = { 100% 83% }
 					blockoverride "entity_instance" {
 						entity_instance = "[State.GetBestTextureEffect]"
 					}
@@ -1185,13 +1187,13 @@ types state_panel_types
 					parentanchor = top|right
 					widgetanchor = top|right
 					#position =  { -15 65 }
-					spacing = 5
+					spacing = 3
 
 					# Harvest conditions
 					flowcontainer = {
 						visible = "[Not(IsDataModelEmpty(State.GetHarvestConditions))]"
 						datamodel = "[State.GetHarvestConditions]"
-						spacing = 5
+						spacing = 3
 
 						item = {
 							icon = {
@@ -1214,15 +1216,32 @@ types state_panel_types
 						visible = "[State.HasFamine]"
 						tooltip = "[State.GetFamineDesc]"
 						using = tooltip_se
-						size = { 50 50 }
+						size = { 45 45 }
 						texture = "gfx/interface/backgrounds/round_button_bg.dds"
 						using = clickthrough_blocker
 
 						icon = {
-							size = { 50 50 }
+							size = { 45 45 }
 							parentanchor = center
 							texture = "gfx/interface/icons/famine_icons/famine_icon.dds"
 						}
+					}
+				}
+
+				# Cold icon
+				icon = {
+					visible = "[State.GetStateRegion.HasModerateOrSevereCold]"
+					tooltip = "[State.GetColdDesc]"
+					using = tooltip_se
+					size = { 45 45 }
+					texture = "gfx/interface/backgrounds/round_button_bg.dds"
+					using = clickthrough_blocker
+					parentanchor = right
+
+					icon = {
+						size = { 40 40 }
+						parentanchor = center
+						texture = "gfx/interface/icons/generic_icons/cold_value.dds"
 					}
 				}
 			}
@@ -1762,6 +1781,76 @@ types state_panel_types
 				}
 			}
 
+			#COSSACK HOST DISBAND
+			state_panel_status_item_small = {
+				visible = "[State.HasBuilding('building_cossack_host')]"
+				tooltip = "TOOLTIP_STATE_COSSACK_HOST"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/establish_cossack_host.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_COSSACK_HOST_STATUS"
+				}
+
+				blockoverride "goto" {
+
+				}
+
+				blockoverride "navigation_button" {
+					button_icon_goto = {
+						position = { -5 5 }
+						parentanchor = top|right
+						size = { 25 25 }
+						datacontext = "[State.AccessBuilding('building_cossack_host')]"
+						tooltip = "GO_TO_BUTTON_BUILDING"
+						onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
+					}
+				}
+
+				blockoverride "extra_widget" {
+					button = {
+						visible = "[ObjectsEqual(State.GetOwner.Self, GetPlayer.Self)]"
+						enabled = "[IsValid( State.DisbandCossackHost )]"
+						onclick = "[PopupManager.AskConfirmation( State.DisbandCossackHost )]"
+						size = { 160 40 }
+						align = left|nobaseline
+						margin_left = 10
+						text = "DISBAND_COSSACK_HOST"
+						tooltip = "TOOLTIP_DISBAND_COSSACK_HOST"
+						using = default_button
+					}
+				}
+			}
+
+			#COSSACK HOST ESTABLISH
+			state_panel_status_item_small = {
+				visible = "[And(Not(State.HasBuilding('building_cossack_host')), And(ObjectsEqual(State.GetOwner.Self, GetPlayer.Self), GetPlayer.CanFoundCossackHost))]"
+				tooltip = "TOOLTIP_STATE_NO_COSSACK_HOST"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/establish_cossack_host.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_NO_COSSACK_HOST_STATUS"
+				}
+
+				blockoverride "extra_widget" {
+					button = {
+						enabled = "[IsValid( State.EstablishCossackHost )]"
+						onclick = "[Execute( State.EstablishCossackHost )]"
+						size = { 160 40 }
+						align = left|nobaseline
+						margin_left = 10
+						text = "ESTABLISH_COSSACK_HOST_BUTTON"
+						tooltip = "TOOLTIP_ESTABLISH_COSSACK_HOST"
+						using = default_button
+					}
+				}
+			}
+
 			state_panel_status_item_small = {
 				visible = "[GreaterThan_CFixedPoint(State.GetStateRegion.GetPollutionImpact, '(CFixedPoint)0')]"
 				datacontext = "[State.GetStateRegion]"
@@ -1944,35 +2033,45 @@ types state_panel_types
 					texture = "gfx/interface/icons/state_status_icons/trade_capacity.dds"
 				}
 
-				blockoverride "name" {
-					text = "STATE_TRADE_CAPACITY"
+				blockoverride "title" {
+					widget = {
+						size = { 160 25 }
+
+						textbox = {
+							parentanchor = vcenter
+							max_width = 105
+							autoresize = yes
+							align = nobaseline
+							using = elide_fontsize_min
+							raw_text = "[concept_trade_capacity]"
 				}
 
-				blockoverride "goto" {
-
-				}
-
-				blockoverride "navigation_button" {
 					flowcontainer = {
-						position = { -5 5 }
-						parentanchor = top|right
+							parentanchor = right|vcenter
+							spacing = 1
 						datacontext = "[State.AccessBuilding('building_trade_center')]"
-						spacing = 1
 
 						button_icon_plus_action = {
+								visible = "[IsValid( Building.QueueConstruction )]"
 							size = { 25 25 }
-							visible = "[IsValid( Building.QueueConstruction )]"
+								onclick = "[Execute( Building.QueueConstruction )]"
 							tooltip = "[Building.GetQueueConstructionTooltip]"
-							onclick = "[Execute( Building.QueueConstruction )]"
 						}
 
 						button_icon_goto = {
 							size = { 25 25 }
+								onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 							tooltip = "GO_TO_BUTTON_BUILDING"
-							onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 						}
 					}
 				}
+				}
+
+				blockoverride "name" {
+					text = "STATE_TRADE_CAPACITY_CONDENSED"
+				}
+
+				blockoverride "navigation_button" {}
 
 				blockoverride "extra_widget" {
 					flowcontainer = {
@@ -2156,6 +2255,19 @@ types state_panel_types
 				}
 			}
 
+			state_panel_status_item_small = {
+				visible = "[State.GetStateRegion.HasModerateOrSevereCold]"
+				tooltip = "[State.GetColdDesc]"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/generic_icons/cold_value.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_STATUS_ITEM_COLD"
+				}
+			}
+
 			datamodel = "[State.AccessStateRegion.AccessTraits]"
 
 			item = {
@@ -2239,6 +2351,109 @@ types state_panel_types
 		using = default_list_position
 		margin_top = 10
 		spacing = 10
+
+		### Subtabs
+		widget = {
+			parentanchor = hcenter
+			size = { @panel_width 40 }
+
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				### Statistics subtab
+				widget = {
+					size = { 170 40 }
+
+					background = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'statistics')]"
+						using = paper_bg
+					}
+
+					button = {
+						visible = "[Not(GetVariableSystem.HasValue('population_subtab', 'statistics'))]"
+						size = { 100% 100% }
+						using = default_button
+						onclick = "[GetVariableSystem.Set('population_subtab', 'statistics')]"
+					}
+
+					textbox = {
+						size = { 95% 100% }
+						using = elide_fontsize_min
+						align = hcenter|nobaseline
+						text = "STATISTICS"
+					}
+
+					icon = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'statistics')]"
+						using = highlighted_square_selection
+					}
+				}
+
+				### Pop List subtab
+				widget = {
+					size = { 170 40 }
+
+					background = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'pop_list')]"
+						using = paper_bg
+					}
+
+					button = {
+						visible = "[Not(GetVariableSystem.HasValue('population_subtab', 'pop_list'))]"
+						size = { 100% 100% }
+						using = default_button
+						onclick = "[GetVariableSystem.Set('population_subtab', 'pop_list')]"
+					}
+
+					textbox = {
+						size = { 95% 100% }
+						using = elide_fontsize_min
+						align = hcenter|nobaseline
+						text = "concept_pops"
+					}
+
+					icon = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'pop_list')]"
+						using = highlighted_square_selection
+					}
+				}
+
+				### Characters subtab
+				widget = {
+					size = { 170 40 }
+
+					background = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'characters')]"
+						using = paper_bg
+					}
+
+					button = {
+						visible = "[Not(GetVariableSystem.HasValue('population_subtab', 'characters'))]"
+						size = { 100% 100% }
+						using = default_button
+						onclick = "[GetVariableSystem.Set('population_subtab', 'characters')]"
+					}
+
+					textbox = {
+						size = { 95% 100% }
+						using = elide_fontsize_min
+						align = hcenter|nobaseline
+						text = "concept_characters"
+					}
+
+					icon = {
+						visible = "[GetVariableSystem.HasValue('population_subtab', 'characters')]"
+						using = highlighted_square_selection
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.HasValue('population_subtab', 'statistics')]"
+			parentanchor = hcenter
+			direction = vertical
 
 		flowcontainer = {
 			parentanchor = hcenter
@@ -2347,33 +2562,37 @@ types state_panel_types
 					widget = {
 						size = { 180 40 }
 						widget = {
+								size = { 170 35 }
 							parentanchor = center
-						  	size = { 170 35 }
+								using = tooltip_se
+
 						 	background = {
 								using = entry_bg_simple
 						  	}
+
+								tooltipwidget = {
+									FancyTooltip_CulturalCommunity = {}
+								}
+
+								hbox = {
+									layoutpolicy_horizontal = expanding
+									spacing = 5
+									margin = { 10 0 }
+
 						  	textbox = {
-								parentanchor = left|vcenter
-								autoresize = yes
+										layoutpolicy_horizontal = expanding
+										size = { 0 20 }
 							  	align = nobaseline
-							  	max_width = 165
-							  	fontsize_min = 14
-							  	elide = right
+										using = elide_fontsize_min
 							 	text = "[CulturalCommunity.GetCulture.GetNameNoFormatting|v]"
-							 	position = { 10 0 }
 						  	}
 
 						  	textbox = {
 						  		visible = "[NotZero_CFixedPoint(CulturalCommunity.GetLocalAcceptanceDifference)]"
-								parentanchor = right|vcenter
 								autoresize = yes
 							  	align = nobaseline
 							  	text = "[CulturalCommunity.GetLocalAcceptanceDifference|+=0]"
-							  	position = { -10 0 }
 						  	}
-
-						  	tooltipwidget = {
-						 		FancyTooltip_CulturalCommunity = {}
 						  	}
 					   	}
 					}
@@ -2652,9 +2871,9 @@ types state_panel_types
 			}
 		}
 
-		default_header_2texts = {
+			default_header = {
 			parentanchor = hcenter
-			blockoverride "text1" {
+				blockoverride "text" {
 				text = "POPULATION_CHARTS"
 			}
 		}
@@ -2756,13 +2975,12 @@ types state_panel_types
 				}
 			}
 		}
-
-		default_header_2texts = {
-			parentanchor = hcenter
-			blockoverride "text1" {
-				text = "POPULATION_LIST"
-			}
 		}
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.HasValue('population_subtab', 'pop_list')]"
+			parentanchor = hcenter
+			direction = vertical
 
 		pop_list = {
 			parentanchor = hcenter
@@ -2773,6 +2991,34 @@ types state_panel_types
 			blockoverride "tooltipwidget" {
 				tooltipwidget = {
 					FancyTooltip_PopTypeState = {}
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.HasValue('population_subtab', 'characters')]"
+			direction = vertical
+			datacontext = "[StatesPanel.GetCharacterFilter]"
+
+			character_filter = {}
+
+			character_list_sort_header = {}
+
+			flowcontainer = {
+				using = default_list_position
+				direction = vertical
+				datacontext = "[State.GetCountry]"
+
+				flowcontainer = {
+					parentanchor = hcenter
+					direction = vertical
+					spacing = 5
+					datamodel = "[CharacterFilter.GetCharacters]"
+
+					item = {
+						character_panel_item = {}
+					}
 				}
 			}
 		}
@@ -2863,6 +3109,9 @@ types state_panel_types
 				block "spacing" {
 					spacing = 5
 				}
+
+				block "title" {}
+
 				textbox = {
 					block "name" {}
 					block "alpha" {}
@@ -3023,7 +3272,7 @@ types state_panel_types
 					}
 				}
 
-				using = fade_top_illus
+				using = illus_top_shadow_bottom_fade
 
 				toggle_condensed = {}
 			}
@@ -3989,7 +4238,7 @@ types building_item_types
 			button_icon_goto = {
 				parentanchor = vcenter
 				size = { 30 30 }
-				using = tooltip_above
+				using = tooltip_ne
 				tooltip = "GO_TO_BUTTON_BUILDING"
 				onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 			}
@@ -4207,7 +4456,7 @@ types building_item_types
 						enabled = "[IsValid( Building.Downsize )]"
 						visible = no
 						#visible = "[And(And( And( Building.IsValid, Building.IsDownsizeable ), Not( ShouldAskConfirmation( Building.Downsize ) ) ), Not(Building.GeneratesCombatUnits))]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### DOWNSIZE WITH CONFIRMATION
@@ -4220,7 +4469,7 @@ types building_item_types
 						enabled = "[IsValid( Building.Downsize )]"
 						visible = no
 						#visible = "[And(And( And( Building.IsValid, Building.IsDownsizeable ), ShouldAskConfirmation( Building.Downsize ) ), Not(Building.GeneratesCombatUnits))]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### CANCEL CONSTRUCTION
@@ -4232,7 +4481,7 @@ types building_item_types
 						visible = no
 						#visible = "[And(IsValid( Building.CancelConstruction ), Not(Building.IsMilitaryBuilding))]"
 						onclick = "[Execute( Building.CancelConstruction )]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### EXPAND BUTTON
@@ -4267,7 +4516,7 @@ types building_item_types
 								autoresize = yes
 								minimumsize = { 23 27 }
 								margin_right = 6
-								using = tooltip_above
+								using = tooltip_ne
 								tooltip = "TOOLTIP_BUILDING_PRODUCTIVITY"
 
 								tooltipwidget = {
@@ -4281,13 +4530,13 @@ types building_item_types
 							}
 
 							icon = {
-								parentanchor = right
-								texture = "gfx/interface/icons/generic_icons/government_building_icon.dds"
-								alwaystransparent = no
-								size = { 23 23 }
 								visible = "[And(Building.IsGovernmentFunded, Building.IsActive)]"
+								size = { 23 23 }
+								parentanchor = right
+								alwaystransparent = no
+								using = tooltip_ne
 								tooltip = "TOOLTIP_BUILDINGS_BUDGET"
-								using = tooltip_above
+								texture = "gfx/interface/icons/generic_icons/government_building_icon.dds"
 							}
 
 							### subsidize
@@ -4527,7 +4776,7 @@ types building_item_types
 						tooltip = "[Building.GetDownsizeTooltip]"
 						onclick = "[Execute( Building.Downsize )]"
 						enabled = "[IsValid( Building.Downsize )]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### DOWNSIZE WITH CONFIRMATION
@@ -4539,7 +4788,7 @@ types building_item_types
 						tooltip = "[Building.GetDownsizeTooltip]"
 						onclick = "[PopupManager.AskConfirmation( Building.Downsize )]"
 						enabled = "[IsValid( Building.Downsize )]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### CANCEL CONSTRUCTION
@@ -4550,7 +4799,7 @@ types building_item_types
 						position = { 5 0 }
 						tooltip = "[Building.GetCancelConstructionTooltip]"
 						onclick = "[Execute( Building.CancelConstruction )]"
-						using = tooltip_below
+						using = tooltip_se
 					}
 
 					### EXPAND BUTTON
@@ -4627,13 +4876,13 @@ types building_item_types
 				parentanchor = vcenter
 
 				textbox = {
+					minimumsize = { 65 -1 }
+					parentanchor = vcenter
 					autoresize = yes
 					alpha = "[TransparentIfFalse(Building.IsActive)]"
-					text = "[Building.GetExpansionLevelDesc]"
-					using = tooltip_above
 					align = nobaseline
-					parentanchor = vcenter
-					minimumsize = { 65 -1 }
+					using = tooltip_ne
+					text = "[Building.GetExpansionLevelDesc]"
 				}
 
 				widget = {
@@ -4641,25 +4890,26 @@ types building_item_types
 					parentanchor = vcenter
 					textbox = {
 						visible = "[And(And(Not(Building.IsGovernmentFunded), Building.IsActive), Not(Building.IsSubsistenceBuilding))]"
-						raw_text = "#v @money![Building.GetAverageAnnualEarningsPerEmployeeFormatted|1+]#!"
+						parentanchor = center
+						autoresize = yes
+						alpha = "[TransparentIfFalse(Building.IsActive)]"
+						align = nobaseline
+						using = tooltip_ne
 						tooltip = "TOOLTIP_BUILDING_PRODUCTIVITY"
+						raw_text = "#v @money![Building.GetAverageAnnualEarningsPerEmployeeFormatted|1+]#!"
+
 						tooltipwidget = {
 							GraphTooltip_Productivity = {}
 						}
-						autoresize = yes
-						using = tooltip_above
-						alpha = "[TransparentIfFalse(Building.IsActive)]"
-						align = left|nobaseline
-						parentanchor = center
 					}
 
 					icon = {
 						visible = "[And(Building.IsGovernmentFunded, Building.IsActive)]"
-						texture = "gfx/interface/icons/generic_icons/government_building_icon.dds"
 						size = { 23 23 }
-						tooltip = "TOOLTIP_BUILDINGS_BUDGET"
-						using = tooltip_above
 						parentanchor = center
+						using = tooltip_ne
+						tooltip = "TOOLTIP_BUILDINGS_BUDGET"
+						texture = "gfx/interface/icons/generic_icons/government_building_icon.dds"
 					}
 				}
 
@@ -4699,21 +4949,30 @@ types building_item_types
 
 	type employment_indicator_icon = container {
 		icon = {
-			visible = "[Building.ShouldShowAsUnableToHire]"
+			visible = "[Building.IsActivelyDownsizing]"
 			block "indicator_icon_size" {
 				size = { 28 28 }
 			}
-			texture = "gfx/interface/icons/generic_icons/employment_not_full.dds"
-			tooltip = "NOT_HIRING"
+			block "indicator_icon_tooltip" {}
+			texture = "gfx/interface/icons/generic_icons/employment_downsizing.dds"
 		}
 
 		icon = {
-			visible = "[Building.ShouldShowAsUnwillingToHire]"
+			visible = "[And(Building.ShouldShowAsUnableToHire, Not(Building.IsActivelyDownsizing))]"
 			block "indicator_icon_size" {
 				size = { 28 28 }
 			}
+			block "indicator_icon_tooltip" {}
+			texture = "gfx/interface/icons/generic_icons/employment_not_full.dds"
+		}
+
+		icon = {
+			visible = "[And(Building.ShouldShowAsUnwillingToHire, Not(Building.IsActivelyDownsizing))]"
+			block "indicator_icon_size" {
+				size = { 28 28 }
+			}
+			block "indicator_icon_tooltip" {}
 			texture = "gfx/interface/icons/generic_icons/employment_not_hiring.dds"
-			tooltip = "NOT_HIRING"
 		}
 
 		icon = {
@@ -4721,8 +4980,8 @@ types building_item_types
 			block "indicator_icon_size" {
 				size = { 28 28 }
 			}
+			block "indicator_icon_tooltip" {}
 			texture = "gfx/interface/icons/generic_icons/employment_not_full_hiring.dds"
-			tooltip = "TOOLTIP_BUILDING_HIRING"
 		}
 	}
 }

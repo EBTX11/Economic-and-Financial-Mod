@@ -13,7 +13,7 @@ types market_panel
 {
 	type market_panel = default_block_window {
 		name = "market_panel"
-
+		
 		blockoverride "animation_state_block" {
 			state = {
 				name = _show
@@ -75,9 +75,9 @@ types market_panel
 			############################################################################################################################################################
 
 		}
-
+		
 		datacontext = "[MarketPanel.GetMarket]"
-
+		
 		blockoverride "window_header_name"
 		{
 			raw_text = "[LabelingHelper.CapitalizeOnlyFirst(Market.GetNameNoFormatting)]"
@@ -105,7 +105,7 @@ types market_panel
 				using = map_modes_button_position
 			}
 		}
-
+		
 		blockoverride "fixed_top"
 		{
 			tab_buttons = {
@@ -113,7 +113,7 @@ types market_panel
 					text = "MARKET_PANEL_DETAILS_TAB_LABEL"
 				}
 				blockoverride "first_button_tooltip" {
-					tooltip = "MARKET_PANEL_DETAILS_TAB_LABEL"
+					tooltip = "MARKET_PANEL_DETAILS_TAB_LABEL" 
 				}
 				blockoverride "first_button_click" {
 					onclick = "[InformationPanel.SelectTab('default')]"
@@ -135,7 +135,7 @@ types market_panel
 					text = "MARKET_PANEL_WORLD_MARKET_TRADE"
 				}
 				blockoverride "second_button_tooltip" {
-					tooltip = "MARKET_PANEL_WORLD_MARKET_TRADE"
+					tooltip = "MARKET_PANEL_WORLD_MARKET_TRADE" 
 				}
 				blockoverride "second_button_click" {
 					onclick = "[InformationPanel.SelectTab('world_market_trade')]"
@@ -154,7 +154,7 @@ types market_panel
 					text = "MARKET_PANEL_FOOD_SECURITY_TAB_LABEL"
 				}
 				blockoverride "third_button_tooltip" {
-					tooltip = "MARKET_PANEL_FOOD_SECURITY_TAB_LABEL"
+					tooltip = "MARKET_PANEL_FOOD_SECURITY_TAB_LABEL" 
 				}
 				blockoverride "third_button_click" {
 					onclick = "[InformationPanel.SelectTab('food_security')]"
@@ -238,175 +238,26 @@ types market_panel
 				############################################################################################################################################################
 
 			}
-
+			
 			flowcontainer = {
 				visible = "[Or(InformationPanel.IsTabSelected('default'), InformationPanel.IsTabSelected('world_market_trade'))]"
 				direction = vertical
 
-				flowcontainer = {
-					direction = vertical
-					parentanchor = hcenter
-					visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
-
-					textbox = {
-						datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
-						visible = "[GreaterThan_int32(Market.GetCountryTradeCapacity(Country.Self), '(int32)0')]"
-						text = "MARKET_COUNTRY_TRADE_CAPACITY"
-						tooltip = "[Market.GetCountryTradeCapacityDesc(Country.Self)]"
-						margin = { 10 10 }
-						margin_bottom = 5
-						autoresize = yes
-						align = nobaseline
-						parentanchor = hcenter
-						maximumsize = { @panel_width -1 }
-						multiline = yes
-					}
-
-					section_header_button = {
-						blockoverride "left_text" {
-							text = "CHARTS"
-							fontsize_min = 12
-							elide = right
-						}
-
-						blockoverride "onclick" {
-							onclick = "[GetVariableSystem.Toggle( 'market_world_market_charts' )]"
-						}
-
-						blockoverride "onclick_showmore" {
-							visible = "[GetVariableSystem.Exists( 'market_world_market_charts' )]" # Flipped to show by Default
-						}
-
-						blockoverride "onclick_showless" {
-							visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]" # Flipped to show by Default
-						}
-					}
-
-					flowcontainer = {
-						visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]" # Flipped to show by Default
-
-						spacing = 10
-						margin_bottom = 10
-						margin_top = 10
-						parentanchor = hcenter
-
-						compact_chart = {
-							blockoverride "datamodel" {
-								datamodel = "[Market.AccessMarketGoodsSortedOnExports( MarketPanel.GetFilters )]"
-							}
-
-							blockoverride "show_more_button_visibility" {
-								visible = "[GreaterThan_int32(GetDataModelSize(Market.AccessMarketGoods( MarketPanel.GetFilters )), '(int32)3')]"
-							}
-
-							blockoverride "heading" {
-								text = "EXPORTS"
-							}
-
-							blockoverride "tooltip" {
-								tooltip = "WORLD_MARKET_GOODS_EXPORT_TOOLTIP"
-
-								tooltipwidget = {
-									RegularTooltip_MarketWorldMarketExportsTo = {}
-								}
-							}
-
-							blockoverride "pieslice" {
-								value = "[Market.GetExportedAmount(Goods.Self)]"
-							}
-
-							blockoverride "color" {
-								color = "[Goods.GetColor]"
-							}
-
-							blockoverride "pie_item_goto_button" {
-								button = {
-									using = clean_button
-									size = { 100% 100% }
-									onclick = "[InformationPanelBar.OpenGoodsPanel(Market.Self, Goods.Self)]"
-								}
-							}
-
-							blockoverride "leftside_info" {
-								text = "[Goods.GetName]"
-							}
-
-							blockoverride "rightside1_info" {
-								text = "[Goods.GetTextIcon] [Market.GetExportedAmount(Goods.Self)|vD]"
-							}
-
-							blockoverride "rightside2_info" {
-								visible = no
-							}
-						}
-
-						compact_chart = {
-							blockoverride "datamodel" {
-								datamodel = "[Market.AccessMarketGoodsSortedOnImports( MarketPanel.GetFilters )]"
-							}
-
-							blockoverride "show_more_button_visibility" {
-								visible = "[GreaterThan_int32(GetDataModelSize(Market.AccessMarketGoods( MarketPanel.GetFilters )), '(int32)3')]"
-							}
-
-							blockoverride "heading" {
-								text = "IMPORTS"
-							}
-
-							blockoverride "tooltip" {
-								tooltip = "WORLD_MARKET_GOODS_IMPORT_TOOLTIP"
-
-								tooltipwidget = {
-									RegularTooltip_MarketWorldMarketImportsFrom = {}
-								}
-							}
-
-							blockoverride "pieslice" {
-								value = "[Market.GetImportedAmount(Goods.Self)]"
-							}
-
-							blockoverride "color" {
-								color = "[Goods.GetColor]"
-							}
-
-							blockoverride "pie_item_goto_button" {
-								button = {
-									using = clean_button
-									size = { 100% 100% }
-									onclick = "[InformationPanelBar.OpenGoodsPanel(Market.Self, Goods.Self)]"
-								}
-							}
-
-							blockoverride "leftside_info" {
-								text = "[Goods.GetName]"
-							}
-
-							blockoverride "rightside1_info" {
-								text = "[Goods.GetTextIcon] [Market.GetImportedAmount(Goods.Self)|vD]"
-							}
-
-							blockoverride "rightside2_info" {
-								visible = no
-							}
-						}
-					}
-				}
-
 				section_header_button = {
-					datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
 					visible = "[InformationPanel.IsTabSelected('default')]"
-
+					datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
+					
 					blockoverride "left_text" {
-						text = "MONTHLY_PRICE_REPORT"
-						fontsize_min = 12
 						elide = right
+						fontsize_min = 12
+						text = "MONTHLY_PRICE_REPORT"
 					}
 
 					blockoverride "onclick" {
 						onclick = "[GetVariableSystem.Toggle( 'monthly_price_report_dropdown' )]"
 						enabled = "[GreaterThan_CFixedPoint(Market.GetMarketSharePercentageFor( Country.Self ), '(CFixedPoint)0')]"
 					}
-
+					
 					blockoverride "onclick_showmore" {
 						visible = "[Not(GetVariableSystem.Exists( 'monthly_price_report_dropdown' ))]"
 					}
@@ -418,9 +269,9 @@ types market_panel
 
 				flowcontainer = {
 					visible = "[And(GetVariableSystem.Exists( 'monthly_price_report_dropdown' ), InformationPanel.IsTabSelected('default'))]"
+					parentanchor = hcenter
 					margin_top = 10
 					margin_bottom = 10
-					parentanchor = hcenter
 
 					flowcontainer = {
 						direction = vertical
@@ -435,211 +286,541 @@ types market_panel
 						}
 
 						textbox = {
-							text = "MONTHLY_PRICE_REPORT"
+							maximumsize = { @panel_width -1 }
 							autoresize = yes
 							default_format = "#title"
 							align = nobaseline
 							margin_left = 10
-							maximumsize = { @panel_width -1 }
+							text = "MONTHLY_PRICE_REPORT"
 						}
 
 						textbox = {
-							text = "[Country.GetPriceReportDesc]"
+							maximumsize = { @panel_width -1 }
 							margin = { 10 10 }
 							margin_bottom = 5
 							autoresize = yes
 							align = nobaseline
-							maximumsize = { @panel_width -1 }
 							multiline = yes
+							text = "[Country.GetPriceReportDesc]"
 						}
 					}
-				}
-
-				section_header_button = {
-					blockoverride "left_text" {
-						text = "FILTERS"
-						fontsize_min = 12
-						elide = right
-					}
-
-					blockoverride "right_text" {
-						section_header_right_text = {
-							text = "CURRENT_GOODS_FILTERS"
-						}
-					}
-
-					blockoverride "onclick" {
-						onclick = "[GetVariableSystem.Toggle( 'market_filters' )]"
-					}
-
-					blockoverride "onclick_showmore" {
-						visible = "[GetVariableSystem.Exists( 'market_filters' )]" # Flipped to show by Default
-					}
-
-					blockoverride "onclick_showless" {
-						visible = "[Not(GetVariableSystem.Exists( 'market_filters' ))]" # Flipped to show by Default
-					}
-				}
-
-				### SEARCH
-				search_bar = {
-					parentanchor = hcenter
-					datacontext = "[MarketPanel.GetSearchBar]"
 				}
 
 				flowcontainer = {
-					visible = "[Not(GetVariableSystem.Exists( 'market_filters' ))]" # Flipped to show by Default
-					minimumsize = { @panel_width_plus_14 -1 }
+					visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
+					direction = vertical
+					parentanchor = hcenter
+					spacing = 5
+					margin = { 0 5 }
+
+					container = {
+						visible = "[Not(MarketPanel.HasSelectedWorldMarketHub)]"
+						minimumsize = { 540 -1 }
+						parentanchor = hcenter
+						tooltip = "[MarketPanel.GetMarket.GetTradeCapacityDesc]"
+
+						background = {
+							using = entry_bg
+						}
+
+						flowcontainer = {
+							direction = vertical
+							parentanchor = center
+							margin = { 10 10 }
+
+							textbox = {
+								parentanchor = hcenter
+								max_width = 250
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								text = "MARKET_PANEL_TRADE_CAPACITY"
+							}
+
+							textbox = {
+								parentanchor = hcenter
+								max_width = 250
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								using = fontsize_large
+								text = "MARKET_TRADE_CAPACITY"
+							}
+						}
+					}
+
+					flowcontainer = {
+						visible = "[MarketPanel.HasSelectedWorldMarketHub]"
+						parentanchor = hcenter
+						datacontext = "[MarketPanel.GetSelectedWorldMarketHub]"
+						spacing = 5
+
+						flowcontainer = {
+							direction = vertical
+							minimumsize = { 260 -1 }
+							margin = { 10 10 }
+							tooltip = "[MarketPanel.GetMarket.GetWorldMarketHubTradeCapacityDesc(State.Self)]"
+
+							background = {
+								using = entry_bg
+							}
+
+							textbox = {
+								max_width = 260
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								text = "MARKET_PANEL_TRADE_CAPACITY"
+							}
+
+							textbox = {
+								max_width = 260
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								using = fontsize_large
+								text = "MARKET_WORLD_MARKET_HUB_TRADE_CAPACITY"
+							}
+						}
+
+						flowcontainer = {
+							direction = vertical
+							minimumsize = { 260 -1 }
+							margin = { 10 10 }
+							tooltip = "STATE_WORLD_MARKET_ACCESS_DESC"
+
+							background = {
+								using = entry_bg
+							}
+
+							textbox = {
+								max_width = 260
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								text = "WORLD_MARKET_ACCESS"
+							}
+
+							textbox = {
+								max_width = 260
+								autoresize = yes
+								align = nobaseline
+								using = elide_fontsize_min
+								using = fontsize_large
+								text = "MARKET_WORLD_MARKET_HUB_ACCESS"
+							}
+						}
+					}
+				}
+
+				flowcontainer = {
+					direction = vertical
 					using = default_list_position
-					margin_bottom = 10
-					margin_top = 5
-					spacing = 10
 
 					background = {
-						using = dark_area
+						margin = { 0 -2 }
+						using = dropdown_background
 					}
 
-					### LIST
-					flowcontainer = {
-						direction = vertical
-
-						textbox = {
-							text = "GOODS_CATEGORY"
-							multiline = yes
-							size = { 95 75 }
-							align = right|nobaseline
-							margin_right = 10
-							margin_left = 10
-							using = elide_fontsize_min
+					section_header_button = {					
+						blockoverride "left_text" {
+							elide = right
+							fontsize_min = 12
+							text = "FILTERS"
 						}
 
-						textbox = {
-							text = "SHOW_ZERO_TRADE"
-							visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
-							size = { 95 60 }
-							align = right|nobaseline
-							margin_right = 10
-							margin_left = 10
-							using = elide_fontsize_min
-							multiline = yes
+						blockoverride "right_text" {
+							section_header_right_text = {
+								text = "MARKET_CURRENT_FILTERS"
+							}
 						}
 
-						textbox = {
-							text = "concept_prestige_goods"
-							visible = "[And(InformationPanel.IsTabSelected('default'), HasDlcFeature('mp1_prestige_goods'))]"
-							size = { 95 60 }
-							align = right|nobaseline
-							margin_right = 10
-							margin_left = 10
-							using = elide_fontsize_min
-							multiline = yes
+						blockoverride "onclick" {
+							onclick = "[GetVariableSystem.Toggle( 'market_filters' )]"
+						}
+	
+						blockoverride "onclick_showmore" {
+							visible = "[GetVariableSystem.Exists( 'market_filters' )]" # Flipped to show by Default
+						}
+
+						blockoverride "onclick_showless" {
+							visible = "[Not(GetVariableSystem.Exists( 'market_filters' ))]" # Flipped to show by Default
 						}
 					}
 
-					vertical_divider = {}
-
 					flowcontainer = {
-						margin_left = 10
+						visible = "[Not(GetVariableSystem.Exists( 'market_filters' ))]" # Flipped to show by Default
 						direction = vertical
+						minimumsize = { @panel_width_plus_14 -1 }
+						parentanchor = hcenter
+						margin_top = 5
+						margin_bottom = 10
 
-						goods_filters = {}
+						### SEARCH
+						search_bar = {
+							size = { 520 40 }
+							parentanchor = hcenter
+							datacontext = "[MarketPanel.GetSearchBar]"
+						}
 
 						flowcontainer = {
+							minimumsize = { @panel_width 75 }
+							parentanchor = hcenter
+							spacing = 2
+							margin = { 2 0 }
+
+							textbox = {
+								size = { 132 75 }
+								margin = { 8 8 }
+								align = nobaseline
+								alpha = 0.5
+								using = elide_fontsize_min
+								text = "GOODS_CATEGORY"
+							}
+
+							goods_filters = {}
+						}
+
+						building_browser_filter_line = {
 							visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
-							spacing = 5
-							margin_top = 13
+							parentanchor = hcenter
 
-							filter_button = {
-								visible = "[GetVariableSystem.Exists( 'tariffs_show_all' )]"
-								tooltip = "TARIFFS_SHOW_ONLY_TRADED_TT"
+							blockoverride "line_background" {}
 
-								blockoverride "text" {
+							blockoverride "line_size" {
+								size = { @panel_width 38 }
+							}
+
+							blockoverride "filter_line_label" {
+								text = "SHOW_ZERO_TRADE"
+							}
+
+							blockoverride "filter_line_buttons" {
+								building_browser_filter_line_button = {
+									align = hcenter|nobaseline
 									text = "TARIFFS_SHOW_ONLY_TRADED"
+
+									blockoverride "line_button_tooltip" {
+										tooltip = "TARIFFS_SHOW_ONLY_TRADED_TT"
+									}
+
+									blockoverride "line_button_onclick" {
+										onclick = "[GetVariableSystem.Clear('tariffs_show_all')]"
+									}
+
+									blockoverride "line_button_icon_texture" {
+										visible = no
+									}
+
+									blockoverride "line_button_selected" {
+										visible = "[Not(GetVariableSystem.Exists( 'tariffs_show_all' ))]"
+									}
 								}
 
-								blockoverride "onclick" {
-									onclick = "[GetVariableSystem.Toggle( 'tariffs_show_all' )]"
-								}
-							}
-
-							filter_background_selected = {
-								visible = "[Not(GetVariableSystem.Exists( 'tariffs_show_all' ))]"
-								tooltip = "TARIFFS_SHOW_ONLY_TRADED_TT"
-
-								blockoverride "text" {
-									text = "TARIFFS_SHOW_ONLY_TRADED"
-								}
-							}
-
-							filter_button = {
-								visible = "[Not(GetVariableSystem.Exists( 'tariffs_show_all' ))]"
-								tooltip = "TARIFFS_SHOW_ALL_TT"
-
-								blockoverride "text" {
+								building_browser_filter_line_button = {
+									align = hcenter|nobaseline
 									text = "TARIFFS_SHOW_ALL"
-								}
 
-								blockoverride "onclick" {
-									onclick = "[GetVariableSystem.Toggle( 'tariffs_show_all' )]"
+									blockoverride "line_button_tooltip" {
+										tooltip = "TARIFFS_SHOW_ALL_TT"
+									}
+
+									blockoverride "line_button_onclick" {
+										onclick = "[GetVariableSystem.Set( 'tariffs_show_all', 'true' )]"
+									}
+
+									blockoverride "line_button_icon_texture" {
+										visible = no
+									}
+
+									blockoverride "line_button_selected" {
+										visible = "[GetVariableSystem.Exists( 'tariffs_show_all' )]"
+									}
 								}
 							}
+						}
 
-							filter_background_selected = {
-								visible = "[GetVariableSystem.Exists( 'tariffs_show_all' )]"
-								tooltip = "TARIFFS_SHOW_ALL_TT"
+						building_browser_filter_line = {
+							visible = "[And(InformationPanel.IsTabSelected('default'), HasDlcFeature('mp1_prestige_goods'))]"
+							parentanchor = hcenter
 
-								blockoverride "text" {
-									text = "TARIFFS_SHOW_ALL"
+							blockoverride "line_background" {}
+
+							blockoverride "line_size" {
+								size = { @panel_width 38 }
+							}
+
+							blockoverride "filter_line_label" {
+								text = "concept_prestige_goods"
+							}
+
+							blockoverride "filter_line_buttons" {
+								building_browser_filter_line_button = {
+									align = hcenter|nobaseline
+									text = "SHOW"
+
+									blockoverride "line_button_tooltip" {}
+
+									blockoverride "line_button_onclick" {
+										onclick = "[GetVariableSystem.Clear('hide_prestige_goods')]"
+									}
+
+									blockoverride "line_button_icon_texture" {
+										visible = no
+									}
+
+									blockoverride "line_button_selected" {
+										visible = "[Not(GetVariableSystem.Exists( 'hide_prestige_goods' ))]"
+									}
+								}
+
+								building_browser_filter_line_button = {
+									align = hcenter|nobaseline
+									text = "HIDE"
+
+									blockoverride "line_button_tooltip" {}
+
+									blockoverride "line_button_onclick" {
+										onclick = "[GetVariableSystem.Set( 'hide_prestige_goods', 'true' )]"
+									}
+
+									blockoverride "line_button_icon_texture" {
+										visible = no
+									}
+
+									blockoverride "line_button_selected" {
+										visible = "[GetVariableSystem.Exists( 'hide_prestige_goods' )]"
+									}
 								}
 							}
 						}
 
 						flowcontainer = {
-							visible = "[And(InformationPanel.IsTabSelected('default'), HasDlcFeature('mp1_prestige_goods'))]"
-							spacing = 5
-							margin_top = 13
+							visible = "[And(InformationPanel.IsTabSelected('world_market_trade'), GreaterThan_int32(GetDataModelSize(MarketPanel.AccessWorldMarketHubs), '(int32)0'))]"
+							minimumsize = { @panel_width 38 }
+							parentanchor = hcenter
+							spacing = 2
+							margin = { 2 0 }
 
+							textbox = {
+								size = { 132 38 }
+								margin = { 8 8 }
+								align = nobaseline
+								alpha = 0.5
+								using = elide_fontsize_min
+								tooltip = "[concept_world_market_hub]"
+								text = "concept_world_market_hub"
+							}
 
-							filter_button = {
-								visible = "[GetVariableSystem.Exists( 'hide_prestige_goods' )]"
+							button = {
+								size = { 402 38 }
+								parentanchor = vcenter
+								onclick = "[MarketPanel.ToggleWorldMarketHubFilter(PdxGuiWidget.AccessSelf)]"
+								using = default_button
+								using = tooltip_ne
+								tooltip = "MARKET_WORLD_MARKET_HUB_FILTER_TOOLTIP"
 
-								blockoverride "text" {
-									text = "SHOW"
+								textbox = {
+									size = { 100% 100% }
+									margin = { 20 0 }
+									align = hcenter|nobaseline
+									using = elide_fontsize_min
+									text = "MARKET_WORLD_MARKET_HUB_FILTER_LABEL"
 								}
 
-								blockoverride "onclick" {
-									onclick = "[GetVariableSystem.Toggle( 'hide_prestige_goods' )]"
+								action_selection_number = {
+									blockoverride "text" {
+										text = "[GetDataModelSize(MarketPanel.AccessWorldMarketHubs)|+]"
+									}
+								}
+							}
+						}
+					}
+				}
+
+				flowcontainer = {
+					visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
+					direction = vertical
+					parentanchor = hcenter
+					margin_bottom = 10
+
+					section_header_button = {					
+						blockoverride "left_text" {
+							using = elide_fontsize_min
+							text = "CHARTS"
+						}
+
+						blockoverride "onclick" {
+							onclick = "[GetVariableSystem.Toggle( 'market_world_market_charts' )]"
+						}
+						
+						blockoverride "onclick_showmore" {
+							visible = "[GetVariableSystem.Exists( 'market_world_market_charts' )]" # Flipped to show by Default
+						}
+
+						blockoverride "onclick_showless" {
+							visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]" # Flipped to show by Default
+						}
+					}
+
+					flowcontainer = {
+						visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]" # Flipped to show by Default
+						parentanchor = hcenter
+						spacing = 5
+						margin_top = 5
+
+						compact_chart = {
+							blockoverride "datamodel" {
+								datamodel = "[MarketPanel.AccessGoodsSortedOnExports]"
+							}
+
+							blockoverride "show_more_button_visibility" {
+								visible = "[GreaterThan_int32(GetDataModelSize(Market.AccessMarketGoods( MarketPanel.GetFilters )), '(int32)3')]"
+							}
+
+							blockoverride "heading" {
+								text = "EXPORTS"
+							}
+
+							blockoverride "chart_empty_state" {
+								textbox = {
+									visible = "[Not(MarketPanel.HasExports)]"
+									parentanchor = center
+									autoresize = yes
+									align = nobaseline
+									using = empty_state_text_properties
+									text = "NONE"
 								}
 							}
 
-							filter_background_selected = {
-								visible = "[Not(GetVariableSystem.Exists( 'hide_prestige_goods' ))]"
+							blockoverride "tooltip" {
+								tooltip = "WORLD_MARKET_GOODS_EXPORT_TOOLTIP"
 
-								blockoverride "text" {
-									text = "SHOW"
+								tooltipwidget = {
+									RegularTooltip_MarketWorldMarketExportsTo = {
+										blockoverride "partners" {
+											datamodel = "[MarketPanel.AccessImportersFromMarket(Goods.Self)]"
+										}
+
+										blockoverride "partner_amount" {
+											text = "[MarketPanel.GetExportedAmountToPartner(Market.Self, Goods.Self)|v1]"
+										}
+
+										blockoverride "partner_trade_values" {
+											text = "MARKET_PANEL_PARTNER_TRADE_VALUES"
+										}
+
+										blockoverride "additional_trade_visibility" {
+											visible = "[And(Not(MarketPanel.HasSelectedWorldMarketHub), GreaterThan_CFixedPoint(Goods.GetWorldMarketAdditionalExportsFromMarket, '(CFixedPoint)0'))]"
+										}
+									}
 								}
 							}
 
-							filter_button = {
-								visible = "[Not(GetVariableSystem.Exists( 'hide_prestige_goods' ))]"
+							blockoverride "pieslice" {
+								value = "[MarketPanel.GetExportedAmount(Goods.Self)]"
+							}
 
-								blockoverride "text" {
-									text = "HIDE"
-								}
-
-								blockoverride "onclick" {
-									onclick = "[GetVariableSystem.Toggle( 'hide_prestige_goods' )]"
+							blockoverride "color" {
+								color = "[Goods.GetColor]"
+							}
+							
+							blockoverride "pie_item_goto_button" {
+								button = {
+									size = { 100% 100% }
+									onclick = "[InformationPanelBar.OpenGoodsPanel(Market.Self, Goods.Self)]"
+									using = clean_button
 								}
 							}
 
-							filter_background_selected = {
-								visible = "[GetVariableSystem.Exists( 'hide_prestige_goods' )]"
+							blockoverride "leftside_info" {
+								text = "[Goods.GetName]"
+							}
 
-								blockoverride "text" {
-									text = "HIDE"
+							blockoverride "rightside1_info" {
+								text = "[Goods.GetTextIcon] [MarketPanel.GetExportedAmount(Goods.Self)|vD]"
+							}
+
+							blockoverride "rightside2_info" {
+								visible = no
+							}
+						}
+
+						compact_chart = {
+							blockoverride "datamodel" {
+								datamodel = "[MarketPanel.AccessGoodsSortedOnImports]"
+							}
+
+							blockoverride "show_more_button_visibility" {
+								visible = "[GreaterThan_int32(GetDataModelSize(Market.AccessMarketGoods( MarketPanel.GetFilters )), '(int32)3')]"
+							}
+
+							blockoverride "heading" {
+								text = "IMPORTS"
+							}
+
+							blockoverride "chart_empty_state" {
+								textbox = {
+									visible = "[Not(MarketPanel.HasImports)]"
+									parentanchor = center
+									autoresize = yes
+									align = nobaseline
+									using = empty_state_text_properties
+									text = "NONE"
 								}
 							}
 
+							blockoverride "tooltip" {
+								tooltip = "WORLD_MARKET_GOODS_IMPORT_TOOLTIP"
+
+								tooltipwidget = {
+									RegularTooltip_MarketWorldMarketImportsFrom = {
+										blockoverride "partners" {
+											datamodel = "[MarketPanel.AccessExportersToMarket(Goods.Self)]"
+										}
+
+										blockoverride "partner_amount" {
+											text = "[MarketPanel.GetImportedAmountFromPartner(Market.Self, Goods.Self)|v1]"
+										}
+
+										blockoverride "partner_trade_values" {
+											text = "MARKET_PANEL_PARTNER_TRADE_VALUES"
+										}
+
+										blockoverride "additional_trade_visibility" {
+											visible = "[And(Not(MarketPanel.HasSelectedWorldMarketHub), GreaterThan_CFixedPoint(Goods.GetWorldMarketAdditionalImportsToMarket, '(CFixedPoint)0'))]"
+										}
+									}
+								}
+							}
+
+							blockoverride "pieslice" {
+								value = "[MarketPanel.GetImportedAmount(Goods.Self)]"
+							}
+
+							blockoverride "color" {
+								color = "[Goods.GetColor]"
+							}
+							
+							blockoverride "pie_item_goto_button" {
+								button = {
+									size = { 100% 100% }
+									onclick = "[InformationPanelBar.OpenGoodsPanel(Market.Self, Goods.Self)]"
+									using = clean_button
+								}
+							}
+
+							blockoverride "leftside_info" {
+								text = "[Goods.GetName]"
+							}
+
+							blockoverride "rightside1_info" {
+								text = "[Goods.GetTextIcon] [MarketPanel.GetImportedAmount(Goods.Self)|vD]"
+							}
+
+							blockoverride "rightside2_info" {
+								visible = no
+							}
 						}
 					}
 				}
@@ -663,12 +844,12 @@ types market_panel
 				}
 
 				sort_button = {
-					text = "[concept_market_price]"
 					onclick = "[Market.Sort('price')]"
 					onclick = "[Market.RestoreSort]"
-
 					size = { 210 20 }
 					align = hcenter|nobaseline
+					tooltip = "SORT_BY_RELATIVE_MARKET_PRICE"
+					text = "MARKET_PRICE_SORT"
 				}
 
 				sort_button = {
@@ -676,7 +857,7 @@ types market_panel
 					onclick = "[Market.Sort('balance')]"
 					onclick = "[Market.RestoreSort]"
 					tooltip = "SORT_BY_BALANCE_TOOLTIP"
-
+					
 					align = hcenter|nobaseline
 					size = { 100 20 }
 					margin_right = 7
@@ -695,7 +876,7 @@ types market_panel
 					onclick = "[Market.Sort('sell')]"
 					onclick = "[Market.RestoreSort]"
 					tooltip = "SORT_BY_SELL_ORDERS"
-
+					
 					size = { 90 20 }
 					align = hcenter|nobaseline
 					elide = right
@@ -713,7 +894,7 @@ types market_panel
 					onclick = "[Market.Sort('buy')]"
 					onclick = "[Market.RestoreSort]"
 					tooltip = "SORT_BY_BUY_ORDERS"
-
+					
 					align = hcenter|nobaseline
 					size = { 90 20 }
 					margin_right = 7
@@ -730,96 +911,86 @@ types market_panel
 
 			flowcontainer = {
 				visible = "[InformationPanel.IsTabSelected('world_market_trade')]"
+				direction = vertical
 
-				sort_button = {
-					onclick = "[Market.Sort('name')]"
-					onclick = "[Market.RestoreSort]"
-					tooltip = "SORT_BY_MARKET_GOODS"
-					size = { 60 20 }
+				### TOP ROW
+				flowcontainer = {
+					sort_button = {
+						size = { 135 20 }
+						onclick = "[Market.Sort('name')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_MARKET_GOODS"
 
-					button = {
-						texture = "gfx/interface/buttons/sort_button_icons/sort_icon_good.dds"
-						size = { 25 25 }
-						parentanchor = center
-						alwaystransparent = yes
+						button = {
+							size = { 25 25 }
+							parentanchor = center
+							alwaystransparent = yes
+							texture = "gfx/interface/buttons/sort_button_icons/sort_icon_good.dds"
+						}
+					}
+
+					sort_button = {
+						size = { 135 20 }
+						elide = right
+						align = hcenter|nobaseline
+						onclick = "[Market.Sort('price')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_RELATIVE_MARKET_PRICE"
+						text = "concept_market_price"
+					}
+
+					sort_button = {
+						size = { @panel_width_half 20 }
+						elide = right
+						align = hcenter|nobaseline
+						onclick = "[Market.Sort('world_market_price')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_RELATIVE_WORLD_MARKET_PRICE"
+						text = "WORLD_MARKET_PRICE"
 					}
 				}
 
-				sort_button = {
-					name = "tutorial_highlight_market_details_panel_buy_orders"
-					onclick = "[Market.Sort('imports')]"
-					onclick = "[Market.RestoreSort]"
-					tooltip = "SORT_BY_IMPORTS"
+				### BOTTOM ROW
+				flowcontainer = {
+					sort_button = {
+						size = { 135 20 }
+						align = hcenter|nobaseline
+						onclick = "[Market.Sort('imports')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_IMPORTS"
 
-					button = {
-						texture = "gfx/interface/buttons/sort_button_icons/sort_imports.dds"
-						size = { 25 25 }
-						parentanchor = center
-						alwaystransparent = yes
+						button = {
+							size = { 25 25 }
+							parentanchor = center
+							alwaystransparent = yes
+							texture = "gfx/interface/buttons/sort_button_icons/sort_imports.dds"
+						}
 					}
 
-					align = hcenter|nobaseline
-					size = { 80 20 }
-					margin_right = 7
-					elide = right
+					sort_button = {
+						size = { 135 20 }
+						align = hcenter|nobaseline
+						onclick = "[Market.Sort('exports')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_EXPORTS"
 
-					button = {
-						texture = "gfx/interface/buttons/sort_button_icons/sort_imports.dds"
-						size = { 25 25 }
-						parentanchor = center
-						alwaystransparent = yes
+						button = {
+							size = { 25 25 }
+							parentanchor = center
+							alwaystransparent = yes
+							texture = "gfx/interface/buttons/sort_button_icons/sort_exports.dds"
+						}
 					}
-				}
 
-				sort_button = {
-					onclick = "[Market.Sort('exports')]"
-					onclick = "[Market.RestoreSort]"
-					tooltip = "SORT_BY_EXPORTS"
-
-					size = { 80 20 }
-					align = hcenter|nobaseline
-					elide = right
-
-					button = {
-						texture = "gfx/interface/buttons/sort_button_icons/sort_exports.dds"
-						size = { 25 25 }
-						parentanchor = center
-						alwaystransparent = yes
+					sort_button = {
+						size = { @panel_width_half 20 }
+						elide = right
+						align = hcenter|nobaseline
+						onclick = "[Market.Sort('tariffs_balance')]"
+						onclick = "[Market.RestoreSort]"
+						tooltip = "SORT_BY_TARIFFS"
+						text = "TARIFFS"
 					}
-				}
-
-				sort_button = {
-					text = "concept_market_price"
-					onclick = "[Market.Sort('price')]"
-					onclick = "[Market.RestoreSort]"
-
-					align = hcenter|nobaseline
-					size = { 120 20 }
-					margin_right = 7
-					elide = right
-				}
-
-				sort_button = {
-					text = "WORLD_MARKET_PRICE"
-					onclick = "[Market.Sort('world_market_price')]"
-					onclick = "[Market.RestoreSort]"
-
-					align = hcenter|nobaseline
-					size = { 80 20 }
-					margin_right = 7
-					elide = right
-				}
-
-				sort_button = {
-					text = "TARIFFS"
-					onclick = "[Market.Sort('tariffs_balance')]"
-					onclick = "[Market.RestoreSort]"
-					tooltip = "SORT_BY_BALANCE_TOOLTIP"
-
-					align = hcenter|nobaseline
-					size = { 120 20 }
-					margin_right = 7
-					elide = right
 				}
 			}
 		}
@@ -827,9 +998,9 @@ types market_panel
 		### BUTTONS TO OPEN LENSBAR WITH OPTIONS
 		blockoverride "fixed_bottom"{
 			divider_clean = {
-				size = { @panel_width_plus_14 4 }
+				size = { @panel_width_plus_14 4 }		
 			}
-
+			
 			flowcontainer = {
 				direction = vertical
 				spacing = 5
@@ -837,7 +1008,7 @@ types market_panel
 				button = {
 					raw_text = "concept_world_market"
 					onclick = "[InformationPanelBar.OpenPanel('world_market')]"
-
+					
 					using = default_button_primary_big
 					align = center|nobaseline
 					size = { @panel_width 50 }
@@ -845,12 +1016,12 @@ types market_panel
 				}
 			}
 		}
-
+		
 		blockoverride "scrollarea_content"
 		{
 			container = {
 				parentanchor = hcenter
-
+				
 				market_panel_details_content = {
 					visible = "[InformationPanel.IsTabSelected('default')]"
 					using = default_fade_in_out
@@ -871,11 +1042,21 @@ types market_panel
 						direction = vertical
 						parentanchor = hcenter
 						spacing = 8
-						margin_top = 8
+						margin_top = 2
 						margin_bottom = 4
 
 						item = {
 							market_world_market_goods_list_item = {}
+						}
+					}
+
+					empty_state = {
+						blockoverride "visible" {
+							visible = "[Not(Or(MarketPanel.HasImports, MarketPanel.HasExports))]"
+						}
+
+						blockoverride "text" {
+							text = "MARKET_NO_WORLD_MARKET_TRADE"
 						}
 					}
 
@@ -886,22 +1067,22 @@ types market_panel
 						blockoverride "text1" {
 							text = "GOODS_WITHOUT_WORLD_MARKET_TRADE"
 						}
-					}
+					}	
 
 					flowcontainer = {
 						visible = "[GetVariableSystem.Exists( 'tariffs_show_all' )]"
 						datamodel = "[Market.AccessMarketGoods( MarketPanel.GetFilters )]"
-
+						
 						direction = vertical
 						spacing = 8
 						margin_top = 8
 						margin_bottom = 4
 						parentanchor = hcenter
-
+						
 						item = {
 							market_world_market_goods_list_item = {
 								blockoverride "market_world_market_goods_list_item_visibility" {
-									visible = "[And(IsZero_CFixedPoint(Market.GetImportedAmount(Goods.Self)), IsZero_CFixedPoint(Market.GetExportedAmount(Goods.Self)))]"
+									visible = "[And(IsZero_CFixedPoint(MarketPanel.GetImportedAmount(Goods.Self)), IsZero_CFixedPoint(MarketPanel.GetExportedAmount(Goods.Self)))]"
 								}
 							}
 						}
@@ -1003,7 +1184,7 @@ types market_panel
 
 	type market_panel_details_content = container {
 		parentanchor = hcenter
-
+		
 		flowcontainer = {
 			direction = vertical
 			using = default_list_position
@@ -1013,14 +1194,14 @@ types market_panel
 				using = default_list_position
 				direction = vertical
 				spacing = 20
-
+				
 				flowcontainer = {
 					name = "tutorial_highlight_market_details_panel_all_goods"
 					direction = vertical
 					datamodel = "[Market.AccessMarketGoods( MarketPanel.GetFilters )]"
 					spacing = 2
 					parentanchor = hcenter
-
+					
 					item = {
 						goods_entry_button = {}
 					}
@@ -1085,59 +1266,59 @@ types market_panel
 				############################################################################################################################################################
 				############################################################################################################################################################
 				############################################################################################################################################################
-
+				
 				flowcontainer = {
 					direction = vertical
 					visible = "[Not(IsDataModelEmpty(Market.AccessLocalGoods( MarketPanel.GetFilters )))]"
-
+					
 					default_header_2texts = {
 						parentanchor = hcenter
 						blockoverride "text1" {
 							text = "LOCAL_GOODS"
 						}
-					}
+					}	
 
-					widget = { size = { 5 5 } }
-
+					widget = { size = { 5 5 } }		
+					
 					flowcontainer = {
 						wrap_count = 10
 						datamodel = "[Market.AccessLocalGoods( MarketPanel.GetFilters )]"
 						margin_left = 10
 						spacing = 5
-
+						
 						item = {
 							container = {
 								tooltipwidget = {
 									FancyTooltip_Goods = {}
-								}
-
+								}	
+					
 								button_icon_round = {
 									size = { 50 50 }
 									using = select_button_sound
 									onclick = "[InformationPanelBar.OpenGoodsLocalPricesPanel(Goods.Self)]"
 									onrightclick = "[RightClickMenuManager.ShowForGoods(Goods.AccessSelf)]"
 								}
-
+								
 								icon = {
 									size = { 50 50 }
 									texture = "[Goods.GetTexture]"
-								}
+								}								
 							}
 						}
-					}
-				}
-
+					}							
+				}					
+				
 				textbox = {
 					text = "[Market.GetModifier.GetFullEntryDescFor('market_land_trade_capacity_add')]"
 					visible = "[InDebugMode]"
-
+					
 					parentanchor = hcenter
 					minimumsize = { 450 -1 }
 					autoresize = yes
 					multiline = yes
 					margin = { 0 10 }
 					align = center|nobaseline
-
+					
 					background = {
 						using = entry_bg
 					}
@@ -1146,14 +1327,14 @@ types market_panel
 				textbox = {
 					text = "[Market.GetModifierDesc]"
 					visible = "[And(InDebugMode, Not(StringIsEmpty(Market.GetModifierDesc)))]"
-
+					
 					parentanchor = hcenter
 					minimumsize = { 450 -1 }
 					autoresize = yes
 					multiline = yes
 					margin = { 0 10 }
 					align = center|nobaseline
-
+					
 					background = {
 						using = entry_bg
 					}
@@ -1182,11 +1363,11 @@ types market_panel
 
 	type goods_filters = flowcontainer {
 		spacing = 5
-
+		
 		### STAPLE FILTER
 		widget = {
 			size = { 75 75 }
-
+			
 			icon = {
 				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 				size = { 75 75 }
@@ -1203,7 +1384,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "STAPLE_FILTER"
-
+				
 				block "staple_onclick" {
 					onclick = "[MarketPanel.Filter('staple')]"
 					using = market_filter_staple_button_sound
@@ -1226,7 +1407,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "STAPLE_FILTER"
-
+				
 				block "staple_onclick" {
 					onclick = "[MarketPanel.Filter('staple')]"
 					using = market_filter_staple_button_sound
@@ -1244,7 +1425,7 @@ types market_panel
 		### INDUSTRIAL FILTER
 		widget = {
 			size = { 75 75 }
-
+			
 			icon = {
 				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 				size = { 75 75 }
@@ -1261,7 +1442,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "INDUSTRIAL_GOODS_FILTER"
-
+				
 				block "industrial_onclick" {
 					onclick = "[MarketPanel.Filter('industrial')]"
 					using = market_filter_industrial_button_sound
@@ -1282,7 +1463,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "INDUSTRIAL_GOODS_FILTER"
-
+				
 				block "industrial_onclick" {
 					onclick = "[MarketPanel.Filter('industrial')]"
 					using = market_filter_industrial_button_sound
@@ -1300,7 +1481,7 @@ types market_panel
 		### LUXURY FILTER
 		widget = {
 			size = { 75 75 }
-
+			
 			icon = {
 				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 				size = { 75 75 }
@@ -1309,7 +1490,7 @@ types market_panel
 				}
 				using = default_fade_in_out
 			}
-
+			
 			goods_filter_button = {
 				block "luxury_icon" {
 					visible = "[Not(MarketPanel.IsSelected('luxury'))]"
@@ -1317,7 +1498,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "LUXURY_GOODS_FILTER"
-
+				
 				block "luxury_onclick" {
 					onclick = "[MarketPanel.Filter('luxury')]"
 					using = market_filter_luxury_button_sound
@@ -1338,7 +1519,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "LUXURY_GOODS_FILTER"
-
+				
 				block "luxury_onclick" {
 					onclick = "[MarketPanel.Filter('luxury')]"
 					using = market_filter_luxury_button_sound
@@ -1356,7 +1537,7 @@ types market_panel
 		### MILITARY FILTER
 		widget = {
 			size = { 75 75 }
-
+			
 			icon = {
 				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 				size = { 75 75 }
@@ -1365,7 +1546,7 @@ types market_panel
 				}
 				using = default_fade_in_out
 			}
-
+			
 			goods_filter_button = {
 				block "military_icon" {
 					visible = "[Not(MarketPanel.IsSelected('military'))]"
@@ -1373,7 +1554,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "MILITARY_GOODS_FILTER"
-
+				
 				block "military_onclick" {
 					onclick = "[MarketPanel.Filter('military')]"
 					using = market_filter_military_button_sound
@@ -1394,7 +1575,7 @@ types market_panel
 
 				using = tooltip_ne
 				tooltip = "MILITARY_GOODS_FILTER"
-
+				
 				block "military_onclick" {
 					onclick = "[MarketPanel.Filter('military')]"
 					using = market_filter_military_button_sound
@@ -1432,7 +1613,7 @@ types market_panel
 		size = { 59 59 }
 		parentanchor = center
 		using = tooltip_above
-
+			
 		blockoverride "icon" {
 			block "icon" {}
 		}
@@ -1441,7 +1622,7 @@ types market_panel
 			size = { 48 48 }
 		}
 	}
-
+	
 	type goods_entry_button = flowcontainer {
 		direction = vertical
 
@@ -1497,14 +1678,14 @@ types market_panel
 
 			flowcontainer = {
 				parentanchor = vcenter
-
+				
 				using = goods_list_item
 
 				blockoverride "goods_list_item_icon_tooltip" {}
 
 				block "last_column" {
 					widget = {
-						size = { 210 55 }
+						size = { 215 55 }
 
 						textbox = {
 							raw_text = "@money![Goods.GetMarketPrice|0v] [Goods.GetCompareIconAgainstBasePriceNoFormatting( Goods.GetMarketPrice )]"
@@ -1528,7 +1709,7 @@ types market_panel
 									using = light_bg
 									margin = { 3 3 }
 								}
-
+								
 								background = {
 									texture = "gfx/interface/graph/graph_frame.dds"
 									spriteType = Corneredtiled
@@ -1568,7 +1749,7 @@ types market_panel
 							textbox = {
 								text = "MARKET_PANEL_GOODS_PRICE_GOLD"
 								visible = "[GreaterThanOrEqualTo_CFixedPoint(Goods.GetPercentageDeltaAgainstBasePrice(Goods.GetMarketPrice), '(CFixedPoint)0.01')]"
-
+								
 								align = right|nobaseline
 								autoresize = yes
 								margin_right = 10
@@ -1578,7 +1759,7 @@ types market_panel
 							textbox = {
 								text = "MARKET_PANEL_GOODS_PRICE"
 								visible = "[And( Not(LessThanOrEqualTo_CFixedPoint(Goods.GetPercentageDeltaAgainstBasePrice(Goods.GetMarketPrice), '(CFixedPoint)-0.01')), Not(GreaterThanOrEqualTo_CFixedPoint(Goods.GetPercentageDeltaAgainstBasePrice(Goods.GetMarketPrice), '(CFixedPoint)0.01')))]"
-
+								
 								align = hcenter|nobaseline
 								autoresize = yes
 								parentanchor = hcenter
@@ -1587,7 +1768,7 @@ types market_panel
 							textbox = {
 								text = "MARKET_PANEL_GOODS_PRICE_BLUE"
 								visible = "[LessThanOrEqualTo_CFixedPoint(Goods.GetPercentageDeltaAgainstBasePrice(Goods.GetMarketPrice), '(CFixedPoint)-0.01')]"
-
+								
 								align = left|nobaseline
 								autoresize = yes
 								margin_left = 10
@@ -1606,7 +1787,7 @@ types market_panel
 									min = 0
 									max = 0.75
 								}
-
+								
 								blockoverride "value_left" {
 									value = "[FixedPointToFloat(Goods.GetPercentageDeltaAgainstBasePrice(Goods.GetMarketPrice))]"
 								}
@@ -1630,7 +1811,7 @@ types market_panel
 					textbox = {
 						text = "MARKET_PANEL_BALANCE_GOLD"
 						visible = "[GreaterThan_int32(FixedPointToInt(Goods.GetMarketBuyAndSellOrdersBalance), '(int32)0')]"
-
+						
 						align = right|nobaseline
 						autoresize = yes
 						margin_right = 15
@@ -1640,7 +1821,7 @@ types market_panel
 					textbox = {
 						text = "MARKET_PANEL_BALANCE"
 						visible = "[EqualTo_int32(FixedPointToInt(Goods.GetMarketBuyAndSellOrdersBalance), '(int32)0')]"
-
+						
 						align = hcenter|nobaseline
 						autoresize = yes
 						parentanchor = hcenter
@@ -1649,7 +1830,7 @@ types market_panel
 					textbox = {
 						text = "MARKET_PANEL_BALANCE_BLUE"
 						visible = "[LessThan_int32(FixedPointToInt(Goods.GetMarketBuyAndSellOrdersBalance), '(int32)0')]"
-
+						
 						align = left|nobaseline
 						autoresize = yes
 						margin_left = 15
@@ -1668,7 +1849,7 @@ types market_panel
 							min = 0
 							max = "[FixedPointToFloat(Goods.GetMarket.GetMaxImbalanceScaledByBasePrice)]"
 						}
-
+						
 						blockoverride "value_left" {
 							value = "[FixedPointToInt(Multiply_CFixedPoint(Goods.GetMarketBuyAndSellOrdersBalance, Goods.GetBasePrice))]"
 						}
@@ -1677,7 +1858,7 @@ types market_panel
 						}
 					}
 				}
-
+				
 				vertical_divider = {}
 
 				flowcontainer = {
@@ -1710,19 +1891,19 @@ types market_panel
 
 					widget = {
 						tooltip = "MARKET_GOODS_IMPORT_DEPENDENCE"
-
+						
 						tooltipwidget = {
 							RegularTooltip_MarketWorldMarketImportsFrom = {}
 						}
 
 						visible = "[NotZero_CFixedPoint(Goods.GetMarketImports)]"
-
+						
 						parentanchor = hcenter
 						size = { 60 6 }
 
 						gold_progressbar_horizontal = {
 							size = { 60 6 }
-
+							
 							blockoverride "values" {
 								min = 0
 								max = "[Goods.GetMarketSellOrders]"
@@ -1733,7 +1914,7 @@ types market_panel
 				}
 
 				vertical_divider = {}
-
+				
 				flowcontainer = {
 					direction = vertical
 					minimumsize = { 90 52 }
@@ -1769,13 +1950,13 @@ types market_panel
 						}
 
 						visible = "[NotZero_CFixedPoint(Goods.GetMarketExports)]"
-
+						
 						parentanchor = hcenter
 						size = { 60 6 }
 
 						gold_progressbar_horizontal = {
 							size = { 60 6 }
-
+							
 							blockoverride "values" {
 								min = 0
 								max = "[Goods.GetMarketBuyOrders]"
@@ -1797,12 +1978,27 @@ types market_panel
 				goods_prestige_goods_breakdown_list_item = {
 					size = { 530 55 }
 
+					blockoverride "prestige_goods_item_name_size" {
+						minimumsize = { 295 -1 }
+						maximumsize = { 295 -1 }
+					}
+
+					blockoverride "prestige_goods_item_editable_name_size" {
+						minimumsize = { 260 -1 }
+						maximumsize = { 260 -1 }
+					}
+
 					blockoverride "prestige_goods_item_text_1" {
 						raw_text = "BASE_GOODS_MARKET_SELL_ORDERS"
 					}
 
 					blockoverride "prestige_goods_item_text_2" {
 						raw_text = "BASE_GOODS_MARKET_BUY_ORDERS"
+					}
+
+					blockoverride "prestige_goods_item_text_size" {
+						minimumsize = { 89 -1 }
+						maximumsize = { 89 -1 }
 					}
 				}
 				margin_left = 10
@@ -1817,20 +2013,22 @@ types market_panel
 
 
 				item = {
-					container = {
-						goods_prestige_goods_breakdown_list_item = {
-							visible = "[Goods.CanEditName]"
-							size = { 530 55 }
+					goods_prestige_goods_breakdown_list_item = {
+						size = { 530 55 }
 
-							blockoverride "prestige_goods_item_name_size" {
-								minimumsize = { 240 -1 }
-								maximumsize = { 240 -1 }
-							}
+						blockoverride "prestige_goods_item_name_size" {
+							minimumsize = { 295 -1 }
+							maximumsize = { 295 -1 }
 						}
 
-						goods_prestige_goods_breakdown_list_item = {
-							visible = "[Not(Goods.CanEditName)]"
-							size = { 530 55 }
+						blockoverride "prestige_goods_item_editable_name_size" {
+							minimumsize = { 260 -1 }
+							maximumsize = { 260 -1 }
+						}
+
+						blockoverride "prestige_goods_item_text_size" {
+							minimumsize = { 89 -1 }
+							maximumsize = { 89 -1 }
 						}
 					}
 				}
@@ -1878,14 +2076,28 @@ types market_panel
 					}
 
 					textbox = {
-						text = "[Goods.GetNameNoFormatting]"
+						visible = "[Not(Goods.CanEditName)]"
 						autoresize = yes
 						margin_left = 7
 						multiline = yes
+						text = "[Goods.GetNameNoFormatting]"
 
 						block "prestige_goods_item_name_size" {
-							minimumsize = { 270 -1 }
-							maximumsize = { 270 -1 }
+							minimumsize = { 250 -1 }
+							maximumsize = { 250 -1 }
+						}
+					}
+
+					textbox = {
+						visible = "[Goods.CanEditName]"
+						autoresize = yes
+						margin_left = 7
+						multiline = yes
+						text = "[Goods.GetNameNoFormatting]"
+
+						block "prestige_goods_item_editable_name_size" {
+							minimumsize = { 215 -1 }
+							maximumsize = { 215 -1 }
 						}
 					}
 
@@ -1897,13 +2109,13 @@ types market_panel
 						multiline = yes
 
 						block "prestige_goods_item_text_1" {
-							raw_text = "PRESTIGE_GOODS_MARKET_SELL_ORDERS"
 							alpha = "[TransparentIfZero(Goods.GetMarketSellOrders)]"
+							raw_text = "PRESTIGE_GOODS_MARKET_SELL_ORDERS"
 						}
 
 						block "prestige_goods_item_text_size" {
-							minimumsize = { 90 -1 }
-							maximumsize = { 90 -1 }
+							minimumsize = { 100 -1 }
+							maximumsize = { 100 -1 }
 						}
 					}
 
@@ -1915,21 +2127,135 @@ types market_panel
 					}
 
 					textbox = {
-						block "prestige_goods_item_text_2" {
-							raw_text = "PRESTIGE_GOODS_MARKET_BUY_ORDERS"
-							alpha = "[TransparentIfZero(Goods.GetMarketBuyOrders)]"
-						}
 						autoresize = yes
 						margin_left = 7
-
-						block "prestige_goods_item_text_size" {
-							minimumsize = { 90 -1 }
-							maximumsize = { 90 -1 }
-						}
-
 						align = hcenter|nobaseline
 						margin_right = 10
 						multiline = yes
+
+						block "prestige_goods_item_text_2" {
+							alpha = "[TransparentIfZero(Goods.GetMarketBuyOrders)]"
+							raw_text = "PRESTIGE_GOODS_MARKET_BUY_ORDERS"
+						}
+
+						block "prestige_goods_item_text_size" {
+							minimumsize = { 100 -1 }
+							maximumsize = { 100 -1 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	type goods_prestige_goods_breakdown_list_item_selected = widget {
+		size = { 540 55 }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 5
+
+			button_icon_edit = {
+				visible = "[And(Goods.IsPrestigeGoods, Goods.CanEditName)]"
+				size = { 30 30 }
+				onclick = "[PopupManager.ShowPrestigeGoodChangeName(Goods.Self)]"
+				using = tooltip_se
+				tooltip = "CHANGE_NAME_OF_PRESTIGE_GOOD"
+			}
+
+			widget = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+				alwaystransparent = no
+
+				background = {
+					using = paper_bg
+				}
+
+				icon = {
+					size = { 100% 100% }
+					using = highlighted_selected_square_selection
+				}
+
+				tooltipwidget = {
+					FancyTooltip_Goods = {}
+				}
+
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+
+					flowcontainer = {
+						using = goods_list_item
+					}
+
+					textbox = {
+						visible = "[Not(Goods.CanEditName)]"
+						autoresize = yes
+						margin_left = 7
+						multiline = yes
+						text = "[Goods.GetNameNoFormatting]"
+
+						block "prestige_goods_item_name_size" {
+							minimumsize = { 250 -1 }
+							maximumsize = { 250 -1 }
+						}
+					}
+
+					textbox = {
+						visible = "[Goods.CanEditName]"
+						autoresize = yes
+						margin_left = 7
+						multiline = yes
+						text = "[Goods.GetNameNoFormatting]"
+
+						block "prestige_goods_item_editable_name_size" {
+							minimumsize = { 215 -1 }
+							maximumsize = { 215 -1 }
+						}
+					}
+
+					textbox = {
+						autoresize = yes
+						margin_left = 7
+						align = hcenter|nobaseline
+						margin_right = 10
+						multiline = yes
+
+						block "prestige_goods_item_text_1" {
+							alpha = "[TransparentIfZero(Goods.GetMarketSellOrders)]"
+							raw_text = "PRESTIGE_GOODS_MARKET_SELL_ORDERS"
+						}
+
+						block "prestige_goods_item_text_size" {
+							minimumsize = { 100 -1 }
+							maximumsize = { 100 -1 }
+						}
+					}
+
+					vertical_divider = {
+						blockoverride "size" {
+							layoutpolicy_vertical = expanding
+							size = { 2 0 }
+						}
+					}
+
+					textbox = {
+						autoresize = yes
+						margin_left = 7
+						align = hcenter|nobaseline
+						margin_right = 10
+						multiline = yes
+
+						block "prestige_goods_item_text_2" {
+							alpha = "[TransparentIfZero(Goods.GetMarketBuyOrders)]"
+							raw_text = "PRESTIGE_GOODS_MARKET_BUY_ORDERS"
+						}
+
+						block "prestige_goods_item_text_size" {
+							minimumsize = { 100 -1 }
+							maximumsize = { 100 -1 }
+						}
 					}
 				}
 			}
@@ -1949,13 +2275,13 @@ types market_panel
 		flowcontainer = {
 			parentanchor = left|vcenter
 			widgetanchor = left|vcenter
-
+			
 			using = goods_list_item
-
+			
 			textbox = {
 				text = "[Goods.GetStateProductionWithTooltip]"
 				visible = "[GreaterThan_CFixedPoint(Goods.GetStateProduction, '(CFixedPoint)0')]"
-
+				
 				align = right|nobaseline
 				size = { 95 40 }
 				margin_right = 10
@@ -1965,7 +2291,7 @@ types market_panel
 			textbox = {
 				visible = "[Not(GreaterThan_CFixedPoint(Goods.GetStateProduction, '(CFixedPoint)0'))]"
 				raw_text = "-"
-
+				
 				align = right|nobaseline
 				alpha = 0.5
 				size = { 95 40 }
@@ -1974,11 +2300,11 @@ types market_panel
 			}
 
 			vertical_divider = {}
-
+			
 			textbox = {
 				text = "[Goods.GetStateConsumptionWithTooltip]"
 				visible = "[GreaterThan_CFixedPoint(Goods.GetStateConsumption, '(CFixedPoint)0')]"
-
+				
 				align = right|nobaseline
 				size = { 90 40 }
 				margin_right = 10
@@ -1988,7 +2314,7 @@ types market_panel
 			textbox = {
 				visible = "[Not(GreaterThan_CFixedPoint(Goods.GetStateConsumption, '(CFixedPoint)0'))]"
 				raw_text = "-"
-
+				
 				align = right|nobaseline
 				alpha = 0.5
 				size = { 90 40 }
@@ -1997,10 +2323,10 @@ types market_panel
 			}
 
 			vertical_divider = {}
-
+			
 			flowcontainer = {
 				tooltip = "STATE_GOODS_BALANCE_TOOLTIP"
-
+				
 				direction = vertical
 				minimumsize = { 90 52 }
 				margin_top = 8
@@ -2009,7 +2335,7 @@ types market_panel
 				textbox = {
 					text = "GOODS_LOCAL_PRICE_PANEL_BALANCE_GOLD"
 					visible = "[GreaterThan_int32(FixedPointToInt(Goods.GetStateProductionConsumptionDiff), '(int32)0')]"
-
+				
 					align = right|nobaseline
 					autoresize = yes
 					margin_right = 15
@@ -2019,7 +2345,7 @@ types market_panel
 				textbox = {
 					text = "GOODS_LOCAL_PRICE_PANEL_BALANCE"
 					visible = "[EqualTo_int32(FixedPointToInt(Goods.GetStateProductionConsumptionDiff), '(int32)0')]"
-
+				
 					align = hcenter|nobaseline
 					autoresize = yes
 					parentanchor = hcenter
@@ -2028,7 +2354,7 @@ types market_panel
 				textbox = {
 					text = "GOODS_LOCAL_PRICE_PANEL_BALANCE_BLUE"
 					visible = "[LessThan_int32(FixedPointToInt(Goods.GetStateProductionConsumptionDiff), '(int32)0')]"
-
+				
 					align = left|nobaseline
 					autoresize = yes
 					margin_left = 15
@@ -2048,7 +2374,7 @@ types market_panel
 						min = 0
 						max = "[FixedPointToFloat(Goods.GetMarket.GetMaxImbalanceScaledByBasePrice)]"
 					}
-
+					
 					blockoverride "value_left" {
 						value = "[FixedPointToInt(Multiply_CFixedPoint(Goods.GetStateProductionConsumptionDiff, Goods.GetBasePrice))]"
 					}
@@ -2059,7 +2385,7 @@ types market_panel
 			}
 
 			vertical_divider = {}
-
+			
 			block "last_column" {
 				widget = {
 					using = market_price_tooltip_with_graph
@@ -2067,7 +2393,7 @@ types market_panel
 
 					textbox = {
 						raw_text = "@money![Goods.GetStatePrice|0v] [Goods.GetCompareIconAgainstBasePriceNoFormatting( Goods.GetStatePrice )]"
-
+				
 						parentanchor = vcenter
 						align = right|nobaseline
 						size = { 80 40 }
@@ -2081,11 +2407,11 @@ types market_panel
 				widget = {
 					tooltip = "GOODS_SHORTAGE_TOOLTIP"
 					size = { 120 55 }
-
+					
 					textbox = {
 						text = "FOOD_SECURITY_GOODS_ITEM_HAS_SHORTAGE_IN_STATE"
 						visible = "[Goods.HasShortageInState]"
-
+				
 						align = right|nobaseline
 						size = { 110 40 }
 						margin_right = 10
@@ -2098,7 +2424,7 @@ types market_panel
 					textbox = {
 						text = "FOOD_SECURITY_GOODS_ITEM_NO_SHORTAGE"
 						visible = "[Not(Goods.HasShortageInState)]"
-
+				
 						align = right|nobaseline
 						size = { 110 40 }
 						margin_right = 10
@@ -2112,7 +2438,7 @@ types market_panel
 			}
 		}
 	}
-
+	
 	############################################################################################################################################################
 	############################################################################################################################################################
 	############################################################################################################################################################
@@ -2188,13 +2514,13 @@ types market_panel
 			size = { 90% 100% }
 			align = hcenter|nobaseline
 			using = elide_fontsize_min
-
+			
 			block "text" {
 				text = "ALL"
 			}
 		}
 	}
-
+	
 	type filter_selected_button = button {
 		using = default_button
 		using = tooltip_above
@@ -2210,11 +2536,11 @@ types market_panel
 		block "text" {
 			text = "ALL"
 		}
-
+		
 		background = {
 			using = paper_bg
 		}
-
+		
 		icon = {
 			name = "selected_bg"
 			size = { 100% 100% }
@@ -2225,11 +2551,11 @@ types market_panel
 
 	type filter_background_selected = widget {
 		using = tooltip_above
-
+		
 		block "size" {
 			size = { 200 40 }
 		}
-
+		
 		background = {
 			using = paper_bg
 		}
@@ -2253,10 +2579,10 @@ types market_panel
 	}
 
 	type market_world_market_goods_list_item = widget {
-
+		
 
 		block "market_world_market_goods_list_item_visibility" {
-			visible = "[Or(NotZero_CFixedPoint(Market.GetImportedAmount(Goods.Self)), NotZero_CFixedPoint(Market.GetExportedAmount(Goods.Self)))]"
+			visible = "[Or(NotZero_CFixedPoint(MarketPanel.GetImportedAmount(Goods.Self)), NotZero_CFixedPoint(MarketPanel.GetExportedAmount(Goods.Self)))]"
 		}
 
 		tooltipwidget = {
@@ -2264,7 +2590,8 @@ types market_panel
 		}
 
 		background = {
-			using = entry_bg_simple
+			alpha = 0.6
+			using = entry_bg_fancy_dark
 		}
 
 		flowcontainer = {
@@ -2278,14 +2605,14 @@ types market_panel
 				onrightclick = "[RightClickMenuManager.ShowForGoods(Goods.AccessSelf)]"
 				using = default_button
 				using = select_button_sound
-
+				
 				container = {
 					resizeparent = yes
 
 					icon = {
-						texture = "gfx/interface/market_view/trade_good_list_bg.dds"
 						size = { @panel_width 30 }
 						color = "[Goods.GetCategoryColor]"
+						texture = "gfx/interface/market_view/trade_good_list_bg.dds"
 					}
 
 					flowcontainer = {
@@ -2296,29 +2623,29 @@ types market_panel
 						background = {
 							using = dark_area
 						}
-
+						
 						widget = {
 							size = { 30 30 }
 
 							icon = {
-								texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
-								color = "[Goods.GetCategoryColor]"
 								size = { 36 36 }
 								parentanchor = center
 								position = { 0 -1 }
-
+								color = "[Goods.GetCategoryColor]"
+								texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
+								
 								icon = {
-									texture = "[Goods.GetTexture]"
 									size = { 25 25 }
 									parentanchor = center
+									texture = "[Goods.GetTexture]"
 								}
 
 								icon = {
 									visible = "[Goods.HasGoodsShortage]"
-									tooltip = "GOODS_SHORTAGE_TOOLTIP"
 									size = { 20 20 }
-									texture = "gfx/interface/icons/generic_icons/goods_shortage.dds"
 									parentanchor = bottom|right
+									tooltip = "GOODS_SHORTAGE_TOOLTIP"
+									texture = "gfx/interface/icons/generic_icons/goods_shortage.dds"
 								}
 							}
 						}
@@ -2327,45 +2654,44 @@ types market_panel
 							margin_top = 2
 
 							textbox = {
-								text = "[Goods.GetNameNoFormatting]"
-								align = nobaseline
-								autoresize = yes
-								margin_left = 5
 								minimumsize = { 130 -1 }
 								maximumsize = { 130 -1 }
-								elide = right
-								margin_right = 5
+								margin = { 5 0 }
+								align = nobaseline
+								autoresize = yes
+								using = elide_fontsize_min
+								text = "[Goods.GetNameNoFormatting]"
 							}
 
 							textbox = {
-								raw_text = "[Goods.GetMarket.GetOwner.GetFlagTextIcon] @money![Goods.GetMarketPrice|v1] [Goods.GetCompareIconAgainstBasePriceNoFormatting(Goods.GetMarketPrice)]"
-								align = nobaseline
-								autoresize = yes
 								minimumsize = { 130 -1 }
 								maximumsize = { 130 -1 }
+								align = nobaseline
+								autoresize = yes
+								raw_text = "[Goods.GetMarket.GetOwner.GetFlagTextIcon] @money![Goods.GetMarketPrice|v1] [Goods.GetCompareIconAgainstBasePriceNoFormatting(Goods.GetMarketPrice)]"
 							}
 
 							flowcontainer = {
-								icon = {
-									texture = "gfx/interface/icons/generic_icons/world_market.dds"
+								icon = { 
 									size = { 23 23 }
+									texture = "gfx/interface/icons/generic_icons/world_market.dds"
 								}
 
 								textbox = {
-									raw_text = "@money![Goods.GetWorldMarketBasePrice|1v] [Goods.GetCompareIconAgainstBasePriceNoFormatting(Goods.GetWorldMarketBasePrice)]"
-									align = nobaseline
-									autoresize = yes
 									minimumsize = { 107 -1 }
 									maximumsize = { 107 -1 }
+									align = nobaseline
+									autoresize = yes
+									raw_text = "@money![Goods.GetWorldMarketBasePrice|1v] [Goods.GetCompareIconAgainstBasePriceNoFormatting(Goods.GetWorldMarketBasePrice)]"
 								}
 							}
 
 							textbox = {
-								text = "TOTAL_TARIFFS_SUBVENTIONS_MONEY_MARKET_BALANCE_FOR_GOODS"
-								align = nobaseline|right
-								autoresize = yes
 								minimumsize = { 110 -1 }
 								maximumsize = { 110 -1 }
+								align = nobaseline|right
+								autoresize = yes
+								text = "TOTAL_TARIFFS_SUBVENTIONS_MONEY_MARKET_BALANCE_FOR_GOODS"
 							}
 						}
 					}
@@ -2378,7 +2704,7 @@ types market_panel
 				spacing = 5
 
 				flowcontainer = {
-					visible = "[Or( NotZero_CFixedPoint(Market.GetImportedAmount(Goods.Self)), GetVariableSystem.Exists( 'tariffs_show_all' ))]"
+					visible = "[Or( NotZero_CFixedPoint(MarketPanel.GetImportedAmount(Goods.Self)), GetVariableSystem.Exists( 'tariffs_show_all' ))]"
 					spacing = 5
 					margin_left = 10
 
@@ -2389,25 +2715,38 @@ types market_panel
 					}
 
 					textbox = {
-						text = "[Market.GetImportedAmount(Goods.Self)|vD]"
-						alpha = "[TransparentIfZero(Market.GetImportedAmount(Goods.Self))]"
-						autoresize = yes
-						align = nobaseline
 						minimumsize = { 60 -1 }
 						maximumsize = { 60 -1 }
-						fontsize_min = 12
 						parentanchor = vcenter
+						fontsize_min = 12
+						autoresize = yes
+						align = nobaseline
+						alpha = "[TransparentIfZero(MarketPanel.GetImportedAmount(Goods.Self))]"
+						tooltip = "[MarketPanel.GetWorldMarketHubImportsDesc(Goods.Self)]"
+						text = "[MarketPanel.GetImportedAmount(Goods.Self)|vD]"
 					}
 
 					overlappingitembox = {
-						datamodel = "[Goods.GetExportersToMarket]"
 						size = { 160 18 }
 						parentanchor = vcenter
 						spacing = 5
+						datamodel = "[MarketPanel.AccessExportersToMarket(Goods.Self)]"
 
 						item = {
 							small_market_flag = {
 								parentanchor = vcenter
+
+								blockoverride "small_market_flag_tooltip" {
+									tooltipwidget = {
+										FancyTooltip_Market = {
+											blockoverride "tooltip_content_before" {
+												custom_tooltip_textbox = {
+													text = "MARKET_PANEL_PARTNER_TRADE_VALUES"
+												}
+											}
+										}
+									}
+								}
 							}
 						}
 					}
@@ -2420,7 +2759,7 @@ types market_panel
 				}
 
 				flowcontainer = {
-					visible = "[Or( NotZero_CFixedPoint(Market.GetExportedAmount(Goods.Self)), GetVariableSystem.Exists( 'tariffs_show_all' ))]"
+					visible = "[Or( NotZero_CFixedPoint(MarketPanel.GetExportedAmount(Goods.Self)), GetVariableSystem.Exists( 'tariffs_show_all' ))]"
 					spacing = 5
 					margin_left = 10
 
@@ -2429,27 +2768,40 @@ types market_panel
 						size = { 23 23 }
 						parentanchor = vcenter
 					}
-
+					
 					textbox = {
-						text = "[Market.GetExportedAmount(Goods.Self)|vD]"
-						alpha = "[TransparentIfZero(Market.GetExportedAmount(Goods.Self))]"
-						autoresize = yes
-						align = nobaseline
 						minimumsize = { 60 -1 }
 						maximumsize = { 60 -1 }
-						fontsize_min = 12
 						parentanchor = vcenter
+						fontsize_min = 12
+						autoresize = yes
+						align = nobaseline
+						alpha = "[TransparentIfZero(MarketPanel.GetExportedAmount(Goods.Self))]"
+						tooltip = "[MarketPanel.GetWorldMarketHubExportsDesc(Goods.Self)]"
+						text = "[MarketPanel.GetExportedAmount(Goods.Self)|vD]"
 					}
 
 					overlappingitembox = {
-						datamodel = "[Goods.GetImportersFromMarket]"
 						size = { 160 18 }
 						parentanchor = vcenter
 						spacing = 5
+						datamodel = "[MarketPanel.AccessImportersFromMarket(Goods.Self)]"
 
 						item = {
 							small_market_flag = {
 								parentanchor = vcenter
+
+								blockoverride "small_market_flag_tooltip" {
+									tooltipwidget = {
+										FancyTooltip_Market = {
+											blockoverride "tooltip_content_before" {
+												custom_tooltip_textbox = {
+													text = "MARKET_PANEL_PARTNER_TRADE_VALUES"
+												}
+											}
+										}
+									}
+								}
 							}
 						}
 					}
@@ -2482,7 +2834,7 @@ template goods_list_item {
 	widget = {
 		block "goods_list_item_datacontext" {}
 		parentanchor = vcenter
-
+		
 		block "widget_size" {
 			size = { 55 55 }
 		}
@@ -2492,7 +2844,7 @@ template goods_list_item {
 				FancyTooltip_Goods = {}
 			}
 		}
-
+		
 		icon = {
 			texture = "gfx/interface/market_view/trade_good_list_bg.dds"
 			block "goods_list_item_background_position" {
@@ -2510,11 +2862,11 @@ template goods_list_item {
 		icon = {
 			texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
 			color = "[Goods.GetCategoryColor]"
-
+			
 			block "bg_size" {
 				size = { 55 55 }
 			}
-
+			
 			icon = {
 				texture = "[Goods.GetTexture]"
 				size = { 40 40 }
@@ -2524,7 +2876,7 @@ template goods_list_item {
 			icon = {
 				visible = "[Goods.HasGoodsShortage]"
 				tooltip = "GOODS_SHORTAGE_TOOLTIP"
-
+				
 				size = { 25 25 }
 				texture = "gfx/interface/icons/generic_icons/goods_shortage.dds"
 				parentanchor = bottom
