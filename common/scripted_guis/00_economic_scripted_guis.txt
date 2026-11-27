@@ -131,10 +131,11 @@ buyer_country_general_XY_oclick = {
 ################################################################################################################################################################
 
 transfert_loot_state = {
+	saved_scopes = { player_country } # multijoueur : joueur qui clique
 	is_shown = {
 		or = {
 			and = {
-				owner = player
+				owner = scope:player_country
 				#var:financial_center_site_var = 1
 				or = {
 					has_modifier = central_bank_place
@@ -148,9 +149,9 @@ transfert_loot_state = {
 				has_modifier = central_bank_historic_place
 				owner = {
 					is_at_war = yes
-					has_war_with = player
+					has_war_with = scope:player_country
 				}
-				controller = player
+				controller = scope:player_country
 			}
 		}
 		not = {
@@ -184,7 +185,7 @@ looting_state_button = {
 		save_scope_as = occupied_capital
 		owner = {
 			is_at_war = yes
-			has_war_with = player
+			has_war_with = scope:player_country
 		}
 		scope:player_country = {
 			is_at_war = yes
@@ -195,11 +196,7 @@ looting_state_button = {
 		}
 	}
 	effect = {
-		every_country = {
-			if  = {
-				limit = {
-					is_player = yes
-				}
+		scope:player_country = { # multijoueur : le joueur qui pille
 				set_variable  = {
 					name = looting_1_year
 					value = 1
@@ -212,7 +209,6 @@ looting_state_button = {
 					save_scope_as = central_bank_site_capital
 				}
 			}
-		}
 		save_scope_as = occupied_capital
 		enemy_capital_is_occuped = yes
 	}
