@@ -1,4 +1,4 @@
-"""Lit les lignes EF_RELEVE de un ou deux game.log et resume par annee.
+"""Lit les lignes EF_RELEVE de un ou deux debug.log (les lignes EF_RELEVE y sont ecrites) et resume par annee.
    py releve.py game_A.log [game_B.log]"""
 import sys, re, statistics, collections
 def lire(p):
